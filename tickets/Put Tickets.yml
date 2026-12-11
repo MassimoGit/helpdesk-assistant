@@ -1,0 +1,28 @@
+info:
+  name: Put Tickets
+  type: http
+
+http:
+  method: PUT
+  url: http://127.0.0.1:8000/tickets/174
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": 1,
+        "category_id": 2,
+        "description": "prova 123",
+        "subject": "prova",
+        "status": "aperto",
+        "priority": "media",
+        "closed_at": null,
+        "amount": 150.00
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

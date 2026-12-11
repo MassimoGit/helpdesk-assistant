@@ -1,0 +1,26 @@
+info:
+  name: Post Tickets
+  type: http
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/tickets
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": 2,
+        "category_id": 6,
+        "subject": "Monitor sfarfalla",
+        "description": "Il monitor secondario si spegne ogni 5 minuti.",
+        "priority": "alta",
+        "amount": 120.00
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

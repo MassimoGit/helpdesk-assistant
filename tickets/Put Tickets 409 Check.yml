@@ -1,0 +1,29 @@
+info:
+  name: Put Tickets 409 Check
+  type: http
+
+http:
+  method: PUT
+  url: http://127.0.0.1:8000/tickets/175
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": 2,
+        "technician_id": 8,
+        "category_id": 6,
+        "subject": "Monitor sfarfalla",
+        "description": "Verifica vincolo CHECK su chiuso_il.",
+        "status": "risolto",
+        "priority": "media",
+        "closed_at": null,
+        "amount": 150.00
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

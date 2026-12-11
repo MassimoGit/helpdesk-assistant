@@ -1,0 +1,26 @@
+info:
+  name: Post Tickets 409
+  type: http
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/tickets
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": 9999,
+        "category_id": 6,
+        "subject": "Test errore FK",
+        "description": "Cliente inesistente per verificare il 409.",
+        "priority": "media",
+        "amount": 0.00
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
