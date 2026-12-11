@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     db_name: str
     db_sslmode: str = "require"
     db_schema: str = "helpdesk_ai"
-    db_echo: bool = False
+    db_echo: bool = True
     app_name: str = "Helpdesk assistant"
     app_version: str = "0.6.0"
 
