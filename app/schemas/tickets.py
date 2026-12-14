@@ -1,9 +1,14 @@
-"""Schemi Pydantic per i ticket dell'helpdesk."""
+"""Schemi Pydantic per i ticket dell'helpdesk e le viste aggregate."""
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.categories import CategoryRead
+from app.schemas.customers import CustomerRead
+from app.schemas.interventions import InterventionRead
+from app.schemas.technicians import TechnicianRead
 
 TicketStatus = Literal["aperto", "in_lavorazione", "in_attesa_cliente", "risolto", "chiuso", "annullato"]
 TicketPriority = Literal["bassa", "media", "alta", "critica"]
@@ -26,6 +31,28 @@ class TicketSummary(BaseModel):
 
 class TicketRead(TicketSummary):
     description: str
+
+
+class TicketDetail(TicketRead):
+    customer: CustomerRead
+    category: CategoryRead
+    technician: TechnicianRead | None
+    interventions: list[InterventionRead]
+
+
+class TicketListRow(BaseModel):
+    ticket_id: int
+    subject: str
+    priority: TicketPriority
+    status: TicketStatus
+    customer_name: str
+    category_name: str
+
+
+class CustomerTicketStats(BaseModel):
+    customer_id: int
+    company_name: str
+    tickets: int
 
 
 class TicketCreate(BaseModel):

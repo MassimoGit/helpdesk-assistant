@@ -1,4 +1,8 @@
 from app.models.base import Base
+from app.models.categories import Category
+from app.models.customers import Customer
+from app.models.interventions import Intervention
+from app.models.technicians import Technician
 from app.models.tickets import Ticket
 
-__all__ = ["Base", "Ticket"]
+__all__ = ["Base", "Category", "Customer", "Intervention", "Technician", "Ticket"]

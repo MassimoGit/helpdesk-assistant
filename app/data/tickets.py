@@ -1,14 +1,14 @@
-"""Livello dati dei ticket: ogni funzione apre e chiude la propria Session."""
+"""Livello dati dei ticket: riceve la Session della richiesta, usa flush e non fa commit."""
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.database import engine
 from app.errors import TicketConflictError
-from app.models import Ticket
+from app.models import Category, Customer, Intervention, Ticket
 
 
 def list_tickets(
+    session: Session,
     status: str | None = None,
     priority: str | None = None,
     offset: int = 0,
@@ -20,52 +20,70 @@ def list_tickets(
     if priority is not None:
         query = query.where(Ticket.priority == priority)
     query = query.order_by(Ticket.ticket_id).offset(offset).limit(limit)
-    with Session(engine) as session:
-        return list(session.scalars(query).all())
+    return list(session.scalars(query).all())
 
 
-def get_ticket(ticket_id: int) -> Ticket | None:
+def list_overview(session: Session) -> list[tuple]:
+    """Elenco sintetico con nome cliente e categoria via join: righe Row, non oggetti Ticket."""
+    query = (
+        select(
+            Ticket.ticket_id,
+            Ticket.subject,
+            Ticket.priority,
+            Ticket.status,
+            Customer.company_name.label("customer_name"),
+            Category.name.label("category_name"),
+        )
+        .join(Customer)
+        .join(Category)
+        .order_by(Ticket.ticket_id)
+    )
+    return list(session.execute(query).all())
+
+
+def get_ticket(session: Session, ticket_id: int) -> Ticket | None:
     """Restituisce il ticket per ID, oppure None se non esiste."""
-    with Session(engine) as session:
-        return session.get(Ticket, ticket_id)
+    return session.get(Ticket, ticket_id)
 
 
-def create_ticket(values: dict) -> Ticket:
+def get_ticket_detail(session: Session, ticket_id: int) -> Ticket | None:
+    """Restituisce il ticket con cliente, categoria, tecnico e interventi precaricati."""
+    query = (
+        select(Ticket)
+        .where(Ticket.ticket_id == ticket_id)
+        .options(
+            joinedload(Ticket.customer),
+            joinedload(Ticket.category),
+            joinedload(Ticket.technician),
+            selectinload(Ticket.interventions).selectinload(Intervention.technician),
+        )
+    )
+    return session.scalars(query).one_or_none()
+
+
+def create_ticket(session: Session, values: dict) -> Ticket:
     ticket = Ticket(**values)
-    with Session(engine) as session:
-        session.add(ticket)
-        _commit(session)
-        session.refresh(ticket)
-        return ticket
+    session.add(ticket)
+    _flush(session)
+    return ticket
 
 
-def update_ticket(ticket_id: int, changes: dict) -> Ticket | None:
-    """Applica i campi passati in changes (usato sia da PUT sia da PATCH)."""
-    with Session(engine) as session:
-        ticket = session.get(Ticket, ticket_id)
-        if ticket is None:
-            return None
-        for field, value in changes.items():
-            setattr(ticket, field, value)
-        _commit(session)
-        session.refresh(ticket)
-        return ticket
+def update_ticket(session: Session, ticket: Ticket, changes: dict) -> Ticket:
+    """Applica i campi passati in changes sul ticket già caricato."""
+    for field, value in changes.items():
+        setattr(ticket, field, value)
+    _flush(session)
+    return ticket
 
 
-def delete_ticket(ticket_id: int) -> bool:
-    """Cancella il ticket per ID; restituisce False se non esiste."""
-    with Session(engine) as session:
-        ticket = session.get(Ticket, ticket_id)
-        if ticket is None:
-            return False
-        session.delete(ticket)
-        session.commit()
-        return True
+def delete_ticket(session: Session, ticket: Ticket) -> None:
+    """Segna il ticket per la cancellazione nella Session corrente."""
+    session.delete(ticket)
+    _flush(session)
 
 
-def _commit(session: Session) -> None:
+def _flush(session: Session) -> None:
     try:
-        session.commit()
+        session.flush()
     except IntegrityError:
-        session.rollback()
         raise TicketConflictError()
