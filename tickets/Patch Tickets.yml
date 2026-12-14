@@ -1,0 +1,22 @@
+info:
+  name: Patch Tickets
+  type: http
+
+http:
+  method: PATCH
+  url: http://127.0.0.1:8000/tickets/174
+  body:
+    type: json
+    data: |-
+      {
+        "priority": "alta",
+        "status": "in_lavorazione"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
