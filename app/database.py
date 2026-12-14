@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     db_schema: str = "helpdesk_ai"
     db_echo: bool = True
     app_name: str = "Helpdesk assistant"
-    app_version: str = "0.6.0"
+    app_version: str = "0.7.0"
 
     @property
     def database_url(self) -> URL:
