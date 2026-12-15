@@ -8,3 +8,10 @@ class CategoryRead(BaseModel):
     category_id: int
     name: str
     parent_category_id: int | None
+
+
+class CategoryDetail(CategoryRead):
+    """Schema di riferimento per la self-join: usa CategoryRead piatto per evitare ricorsioni."""
+
+    parent: CategoryRead | None
+    children: list[CategoryRead]

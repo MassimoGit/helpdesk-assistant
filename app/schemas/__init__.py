@@ -1,4 +1,4 @@
-from app.schemas.categories import CategoryRead
+from app.schemas.categories import CategoryDetail, CategoryRead
 from app.schemas.customers import CustomerRead
 from app.schemas.interventions import InterventionCreate, InterventionRead
 from app.schemas.technicians import TechnicianAssign, TechnicianRead
@@ -15,6 +15,7 @@ from app.schemas.tickets import (
 )
 
 __all__ = [
+    "CategoryDetail",
     "CategoryRead",
     "CustomerDetail",
     "CustomerRead",
