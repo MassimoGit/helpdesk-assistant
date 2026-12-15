@@ -40,19 +40,8 @@ class TicketDetail(TicketRead):
     interventions: list[InterventionRead]
 
 
-class TicketListRow(BaseModel):
-    ticket_id: int
-    subject: str
-    priority: TicketPriority
-    status: TicketStatus
-    customer_name: str
-    category_name: str
-
-
-class CustomerTicketStats(BaseModel):
-    customer_id: int
-    company_name: str
-    tickets: int
+class CustomerDetail(CustomerRead):
+    tickets: list[TicketSummary]
 
 
 class TicketCreate(BaseModel):

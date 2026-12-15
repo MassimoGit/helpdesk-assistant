@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from app.database import settings
 from app.dependencies import SettingsDep, log_request
 from app.errors import register_error_handlers
-from app.routers import stats, tickets
+from app.routers import customers, tickets
 
 app = FastAPI(
     title=settings.app_name,
@@ -13,7 +13,7 @@ app = FastAPI(
 )
 register_error_handlers(app)
 app.include_router(tickets.router)
-app.include_router(stats.router)
+app.include_router(customers.router)
 
 
 @app.get("/")

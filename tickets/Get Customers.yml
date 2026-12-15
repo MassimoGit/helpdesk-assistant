@@ -1,10 +1,10 @@
 info:
-  name: Get Stats Tickets Per Customer
+  name: Get Customers
   type: http
 
 http:
   method: GET
-  url: http://127.0.0.1:8000/stats/tickets-per-customer
+  url: http://127.0.0.1:8000/customers
   auth: inherit
 
 settings:

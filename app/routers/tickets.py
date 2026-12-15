@@ -5,9 +5,11 @@ from fastapi import APIRouter, Query, status
 
 from app.dependencies import SessionDep, TicketDep
 from app.schemas import (
+    InterventionCreate,
+    InterventionRead,
+    TechnicianAssign,
     TicketCreate,
     TicketDetail,
-    TicketListRow,
     TicketPatch,
     TicketPriority,
     TicketRead,
@@ -29,11 +31,6 @@ def list_tickets(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> list[TicketSummary]:
     return tickets_service.list_tickets(session, status=status, priority=priority, page=page, limit=limit)
-
-
-@router.get("/overview")
-def list_overview(session: SessionDep) -> list[TicketListRow]:
-    return tickets_service.list_overview(session)
 
 
 @router.get("/{ticket_id}", responses={404: {"description": "Ticket not found"}})
@@ -75,6 +72,26 @@ def update_ticket(ticket: TicketDep, data: TicketUpdate, session: SessionDep) ->
 )
 def patch_ticket(ticket: TicketDep, data: TicketPatch, session: SessionDep) -> TicketRead:
     return tickets_service.patch_ticket(session, ticket, data)
+
+
+@router.post(
+    "/{ticket_id}/interventions",
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        404: {"description": "Ticket not found"},
+        409: {"description": "Technician not found or violated intervention constraint"},
+    },
+)
+def add_intervention(ticket: TicketDep, data: InterventionCreate, session: SessionDep) -> InterventionRead:
+    return tickets_service.add_intervention(session, ticket, data)
+
+
+@router.patch(
+    "/{ticket_id}/technician",
+    responses={404: {"description": "Ticket or technician not found"}},
+)
+def assign_technician(ticket: TicketDep, data: TechnicianAssign, session: SessionDep) -> TicketDetail:
+    return tickets_service.assign_technician(session, ticket, data)
 
 
 @router.delete(

@@ -9,3 +9,7 @@ class TechnicianRead(BaseModel):
     first_name: str
     last_name: str
     role: str
+
+
+class TechnicianAssign(BaseModel):
+    technician_id: int | None

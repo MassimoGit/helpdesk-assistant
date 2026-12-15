@@ -13,14 +13,27 @@ class TicketNotFoundError(HelpdeskError):
         super().__init__(f"Ticket {ticket_id} not found")
 
 
+class TechnicianNotFoundError(HelpdeskError):
+    def __init__(self, technician_id: int) -> None:
+        self.technician_id = technician_id
+        super().__init__(f"Technician {technician_id} not found")
+
+
 class TicketConflictError(HelpdeskError):
-    def __init__(self) -> None:
-        super().__init__("Invalid customer/category/technician or violated constraint")
+    def __init__(self, detail: str = "Invalid customer/category/technician or violated constraint") -> None:
+        super().__init__(detail)
+
+
+class InterventionConflictError(HelpdeskError):
+    def __init__(self, detail: str = "Technician not found or violated intervention constraint") -> None:
+        super().__init__(detail)
 
 
 STATUS_BY_ERROR = {
     TicketNotFoundError: status.HTTP_404_NOT_FOUND,
+    TechnicianNotFoundError: status.HTTP_404_NOT_FOUND,
     TicketConflictError: status.HTTP_409_CONFLICT,
+    InterventionConflictError: status.HTTP_409_CONFLICT,
 }
 
 
