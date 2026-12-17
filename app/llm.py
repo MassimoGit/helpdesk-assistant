@@ -23,3 +23,23 @@ client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=settings.openrouter_api_key.get_secret_value(),
 )
+
+# --- AI 2: DeepSeek, il modello dell'output strutturato ---
+DEEPSEEK_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+
+# Il provider di DeepSeek: solo alibaba, senza ripiegare su altri
+PROVIDER_CONFIG = {"provider": {"only": ["alibaba"], "allow_fallbacks": False}}
+
+# DeepSeek ragiona per default, ma a differenza di GLM il ragionamento si può spegnere
+NO_REASONING = {"reasoning": {"enabled": False}}
+
+# L'extra_body di DeepSeek: come EXTRA_BODY lo è di GLM, ogni modello ha il suo
+DEEPSEEK_BODY = {**PROVIDER_CONFIG, **NO_REASONING}
+
+
+def json_schema_format(name, model_class):
+    """Il response_format di OpenRouter per uno schema Pydantic: la risposta deve rispettarlo."""
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": name, "strict": True, "schema": model_class.model_json_schema()},
+    }
