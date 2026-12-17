@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     db_echo: bool = True
     app_name: str = "Helpdesk assistant"
     app_version: str = "0.7.0"
+    openrouter_api_key: SecretStr = SecretStr("")
 
     @property
     def database_url(self) -> URL:
