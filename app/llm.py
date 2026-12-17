@@ -43,3 +43,18 @@ def json_schema_format(name, model_class):
         "type": "json_schema",
         "json_schema": {"name": name, "strict": True, "schema": model_class.model_json_schema()},
     }
+
+
+# --- AI 4: gli embedding ---
+EMBEDDING_MODEL = "mongodb/voyage-4-lite"
+
+
+def embed_texts(texts, batch_size=20):
+    """Gli embedding di una lista di testi, chiesti a lotti. Restituisce i vettori e il costo in dollari."""
+    vectors = []
+    cost = 0.0
+    for start in range(0, len(texts), batch_size):
+        response = client.embeddings.create(model=EMBEDDING_MODEL, input=texts[start:start + batch_size])
+        vectors.extend(item.embedding for item in response.data)
+        cost += response.usage.cost
+    return vectors, cost
