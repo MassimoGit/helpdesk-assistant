@@ -1,6 +1,7 @@
 from app.schemas.categories import CategoryDetail, CategoryRead
 from app.schemas.customers import CustomerRead
 from app.schemas.interventions import InterventionCreate, InterventionRead
+from app.schemas.rag import RagResult, RetrievedChunk
 from app.schemas.technicians import TechnicianAssign, TechnicianRead
 from app.schemas.triage import TicketCategory, TicketTriage
 from app.schemas.tickets import (
@@ -22,6 +23,8 @@ __all__ = [
     "CustomerRead",
     "InterventionCreate",
     "InterventionRead",
+    "RagResult",
+    "RetrievedChunk",
     "TechnicianAssign",
     "TechnicianRead",
     "TicketCategory",

@@ -47,3 +47,12 @@ SELECT codice, titolo_sezione, length(testo) AS caratteri
 FROM kb_chunk
 ORDER BY caratteri DESC
 LIMIT 3;
+
+-- 6. AI 5B (solo lettura): i quattro chunk pubblicati più vicini al terzo chunk di KB-MAIL-002, con il punteggio 1 - distanza
+SELECT codice, titolo_sezione,
+       ROUND(CAST(1 - (embedding <=> (SELECT embedding FROM kb_chunk
+                                      WHERE codice = 'KB-MAIL-002' AND posizione = 3)) AS numeric), 4) AS punteggio
+FROM kb_chunk
+WHERE stato = 'pubblicato' AND NOT (codice = 'KB-MAIL-002' AND posizione = 3)
+ORDER BY punteggio DESC
+LIMIT 4;
