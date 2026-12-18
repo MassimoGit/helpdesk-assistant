@@ -38,7 +38,7 @@ def model_fault():
     print("chunk [1]:", result.chunks[0].text)
     print("DeepSeek:", result.answer)
 
-    # Lo stesso prompt, passato a GLM, il modello più piccolo: si riusa result.prompt
+    # Lo stesso prompt, passato a GLM, un altro modello: si riusa result.prompt
     response = client.chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": result.prompt}],
